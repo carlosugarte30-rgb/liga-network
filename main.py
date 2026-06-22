@@ -4,6 +4,7 @@ import random
 import socket
 import threading
 from modules.hardware_detector import evaluar_dispositivo
+from modules.billetera import gestionar_llaves_billetera
 
 # Función para que el nodo "escuche" a otros nodos de la red global
 def escuchar_red():
@@ -37,6 +38,18 @@ def iniciar_nodo_liga(usuario):
     print(f"[SISTEMA] Tu dispositivo califica para el protocolo democrático.")
     time.sleep(1)
 
+    # CAPA DE SEGURIDAD: Activamos y validamos las llaves de la billetera
+    gestionar_llaves_billetera()
+    # Cargamos de forma simulada el hash abreviado de tu llave pública como tu dirección criptográfica
+    with open("clave_publica.pem", "r") as f:
+        lineas = f.readlines()
+        # Tomamos una parte limpia de la llave para armar una dirección corta (ej: LIGA_a1b2c3...)
+        llave_sucia = "".join([l.strip() for l in lineas if "PUBLIC KEY" not in l])
+        direccion_billetera = f"LIGA_{hashlib.sha256(llave_sucia.encode()).hexdigest()[:12]}"
+    
+    print(f"🔑 [BILLETERA] Dirección de destino segura generada: {direccion_billetera}")
+    time.sleep(1)
+
     # Encendemos la antena de red en segundo plano
     antena = threading.Thread(target=escuchar_red, daemon=True)
     antena.start()
@@ -48,7 +61,7 @@ def iniciar_nodo_liga(usuario):
     bloque_actual = 1
 
     print("=" * 50, flush=True)
-    print("  INICIANDO EMISIÓN DEMOCRÁTICA DE LIGA COIN")
+    print("  INICIANDO EMISIÓN DEMOCRÁTICA CON BLINDAJE CRIPTOGRÁFICO")
     print("=" * 50, flush=True)
 
     dificultad = "00" 
@@ -59,7 +72,7 @@ def iniciar_nodo_liga(usuario):
             nonce = random.randint(0, 99999999)
             
             for _ in range(5000): 
-                datos = f"bloque_{bloque_actual}_{nonce}".encode()
+                datos = f"bloque_{bloque_actual}_{nonce}_{direccion_billetera}".encode()
                 hash_resultado = hashlib.sha256(datos).hexdigest()
                 if hash_resultado.startswith(dificultad):
                     break
@@ -75,7 +88,7 @@ def iniciar_nodo_liga(usuario):
 
             print(f"✨ ¡BLOQUE #{bloque_actual} MINADO CON ÉXITO!")
             print(f"  -> Hash: {hash_resultado}")
-            print(f"  -> Tu Recompensa: +{pago_minero} Liga Coins")
+            print(f"  -> Recompensa enviada a: {direccion_billetera} (+{pago_minero} LC)")
             print(f"  -> Fondo Carlos Ugarte (Creador): +{pago_fundador} Liga Coins")
             print(f"  -> Saldo Acumulado en este Nodo: {saldo_minero} Liga Coins")
             print("-" * 50, flush=True)
@@ -85,9 +98,10 @@ def iniciar_nodo_liga(usuario):
     except KeyboardInterrupt:
         print("\n\n[-] Nodo detenido de forma segura.")
         print(f"[!] Resumen de sesión para {usuario}:")
+        print(f"    Billetera auditada: {direccion_billetera}")
         print(f"    Saldo acumulado en tu dispositivo: {saldo_minero} Liga Coins")
-        print(f"    Comisiones enviadas a la cuenta de Carlos: {saldo_carlos_founder} Liga Coins")
+        print(f"    Comisiones enviadas a la cuenta del Creador: {saldo_carlos_founder} Liga Coins")
         print("=== ¡Prototipo cerrado correctamente! ===")
 
 if __name__ == "__main__":
-    iniciar_nodo_liga(usuario="Carlos Ugarte (dsroy)")
+    iniciar_nodo_liga(usuario="Carlos Ugarte (charlylinux)")
