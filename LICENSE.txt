@@ -1,0 +1,13 @@
+LIGA NETWORK - PROTOCOLO DE MINERÍA DEMOCRÁTICA
+Copyright (C) Junio 2026, Carlos Ugarte (dsroy).
+
+Este programa es software libre: usted puede redistribuirlo y/o modificarlo 
+bajo los términos de la Licencia Pública General GNU publicada por 
+la Free Software Foundation, ya sea la versión 3 de la Licencia, o 
+cualquier versión posterior.
+
+Este programa se distribuye con la esperanza de que sea útil, 
+pero SIN NINGUNA GARANTÍA; ni siquiera la garantía implícita de 
+COMERCIALIZACIÓN o APTITUD PARA UN PROPÓSITO PARTICULAR. 
+
+Consulte la Licencia Pública General GNU para más detalles en http://www.gnu.org/licenses/.
